@@ -2063,7 +2063,9 @@ main {
 }
 
 .lang-button:hover,
-.lang-button:focus-visible {
+.lang-button:focus-visible,
+.mobile-menu-button:hover,
+.mobile-menu-button:focus-visible {
   color: var(--color-fixed-control-hover);
   transform: translateY(-1px);
   outline: none;
@@ -2141,18 +2143,24 @@ main {
 }
 
 .lang-option:hover,
-.lang-option:focus-visible {
+.lang-option:focus-visible,
+#primaryNav .floating-nav-link:hover,
+#primaryNav .floating-nav-link:focus-visible {
   background: var(--color-dropdown-hover-shared);
   outline: none;
 }
 
 .lang-menu li:first-child .lang-option:hover,
-.lang-menu li:first-child .lang-option:focus-visible {
+.lang-menu li:first-child .lang-option:focus-visible,
+#primaryNav .floating-nav-link:first-child:hover,
+#primaryNav .floating-nav-link:first-child:focus-visible {
   border-radius: 8px 8px 0 0;
 }
 
 .lang-menu li:last-child .lang-option:hover,
-.lang-menu li:last-child .lang-option:focus-visible {
+.lang-menu li:last-child .lang-option:focus-visible,
+#primaryNav .floating-nav-link:last-child:hover,
+#primaryNav .floating-nav-link:last-child:focus-visible {
   border-radius: 0 0 8px 8px;
 }
 
@@ -2603,27 +2611,6 @@ html.section-controls-reveal-enabled
     text-shadow: none;
   }
 
-  .lang-menu,
-  #primaryNav {
-    min-width: 140px;
-    padding: 0;
-    border-radius: var(--radius-8);
-    background: var(--surface-dropdown-background);
-    border: 1px solid var(--glass-border-dropdown);
-    color: var(--color-dropdown-control);
-    box-shadow: var(--shadow-surface);
-    backdrop-filter: var(--filter-glass-4);
-    -webkit-backdrop-filter: var(--filter-glass-4);
-    font-family: var(--font-ui);
-    text-shadow: none;
-    transition:
-      opacity 0.18s ease,
-      transform 0.18s ease,
-      background-color 0.32s ease,
-      border-color 0.32s ease,
-      color 0.32s ease;
-  }
-
   .mobile-menu-button {
     display: flex;
     flex-direction: column;
@@ -2639,12 +2626,6 @@ html.section-controls-reveal-enabled
     transition:
       color 0.32s ease,
       transform 0.2s ease;
-  }
-
-  .mobile-menu-button:hover,
-  .mobile-menu-button:focus-visible {
-    color: var(--color-fixed-control-hover);
-    outline: none;
   }
 
   .mobile-menu-button span {
@@ -2664,28 +2645,15 @@ html.section-controls-reveal-enabled
     width: 100%;
     height: auto;
     padding: 12px 16px;
+    color: inherit;
     font: inherit;
     text-align: left;
-  }
-
-  #primaryNav .floating-nav-link:hover,
-  #primaryNav .floating-nav-link:focus-visible {
-    background: var(--color-dropdown-hover-shared);
-    color: var(--color-dropdown-control-hover);
+    transform: none;
+    transition: background-color 0.2s ease;
   }
 
   #primaryNav .floating-nav-link[aria-current="page"] {
     font-weight: var(--font-weight-control);
-  }
-
-  #primaryNav .floating-nav-link:first-child:hover,
-  #primaryNav .floating-nav-link:first-child:focus-visible {
-    border-radius: 8px 8px 0 0;
-  }
-
-  #primaryNav .floating-nav-link:last-child:hover,
-  #primaryNav .floating-nav-link:last-child:focus-visible {
-    border-radius: 0 0 8px 8px;
   }
 
   .floating-nav-link + .floating-nav-link::before {

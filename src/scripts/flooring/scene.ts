@@ -374,6 +374,8 @@ export const buildSplineScroll = async () => {
     const runtimePixelRatio = Math.max(1, canvas.width / Math.max(1, canvas.clientWidth));
     let modelMotionBounds = {
       baseScale: 1,
+      mobilePortrait: false,
+      mobileCenterOffset: 0,
       focusScaleDelta: MODEL_MAX_FOCUS_SCALE_DELTA,
       horizontalTravel: MODEL_MAX_HORIZONTAL_TRAVEL,
       verticalTravel: MODEL_MAX_VERTICAL_TRAVEL,
@@ -405,7 +407,10 @@ export const buildSplineScroll = async () => {
         ? Math.min(1, Math.max(0.65, height / MODEL_REFERENCE_VIEWPORT_HEIGHT))
         : Math.min(1, Math.max(0.28, (height - 250) / 510));
       const verticalMotionFit = Math.max(0.55, viewportFit);
+      const mobilePortrait = width <= 902 && width < height;
       modelMotionBounds = {
+        mobilePortrait,
+        mobileCenterOffset: Math.max(-20, (480 - width) * 0.16),
         // Reduce the complete model on narrow viewports before applying any
         // layer focus, so rotation never pushes it outside the visible area.
         baseScale:
@@ -627,8 +632,13 @@ export const buildSplineScroll = async () => {
       const sinY = Math.sin(modelMotion.rotationY);
       const rotationWidthPenalty =
         1 + Math.abs(Math.sin(modelMotion.rotationY)) * 0.28;
+      // The starting camera frames the slab left of center on narrow screens.
+      const mobileCenter = modelMotionBounds.mobilePortrait
+        ? modelMotionBounds.mobileCenterOffset +
+          38 * Math.max(0, 1 - cameraMotion.pitch / CAMERA_LAYER_MOTIONS[0].pitch)
+        : 0;
       const horizontalPosition =
-        modelMotionBounds.horizontalCenterOffset +
+        modelMotionBounds.horizontalCenterOffset + mobileCenter +
         (modelMotion.xRatio * modelMotionBounds.horizontalTravel) /
           (Math.max(1, effectiveScale) * rotationWidthPenalty);
       const verticalPosition =

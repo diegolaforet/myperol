@@ -18,6 +18,11 @@ export const initializeScrollReveal = () => {
     return;
   }
 
+  const mobileViewport = window.matchMedia("(max-width: 902px)");
+  const [firstWaveCard, secondWaveCard] = document.querySelectorAll(
+    "#myperol-benefits-wave .home-secondary-card"
+  );
+
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -25,6 +30,11 @@ export const initializeScrollReveal = () => {
 
         entry.target.classList.add("is-visible");
         revealObserver.unobserve(entry.target);
+
+        if (mobileViewport.matches && entry.target === firstWaveCard && secondWaveCard) {
+          secondWaveCard.classList.add("is-visible");
+          revealObserver.unobserve(secondWaveCard);
+        }
       });
     },
     {

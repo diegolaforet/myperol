@@ -132,6 +132,14 @@
   }
 }
 
+@media (max-width: 902px) {
+  #myperol-benefits-wave .mp-wave-motion { display: none; }
+}
+
+@media (max-width: 902px) and (prefers-reduced-motion: no-preference) {
+  .reveal-enabled #myperol-benefits-wave .home-secondary-card { --reveal-duration: 950ms; }
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   #myperol-benefits-wave .home-secondary-card { background: rgba(255, 255, 255, .94); }
 }
