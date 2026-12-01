@@ -393,6 +393,7 @@ img { max-width: 100%; }
   stroke-linejoin: round;
 }
 .feature-cards-dots { box-shadow: none; }
+.home-secondary-cards-pagination { display: none; }
 
 /* Native sticky positioning keeps the 3D stage independent from scroll input. */
 .flooring-scroll { height: 600svh; width: 100%; margin-left: 0; background: var(--palette-white); }
@@ -1510,6 +1511,9 @@ body.controls-over-calculator .site-header .lang-button:focus-visible {
     min-height: 0;
     max-height: 520px;
   }
+  .home-video-hero__media { object-position: 56% center; }
+  .hero-placeholder.home-video-hero .hero-identity { bottom: max(24px, env(safe-area-inset-bottom)); }
+  .hero-placeholder.home-video-hero .hero-scroll-cue { bottom: calc(44px + env(safe-area-inset-bottom)); }
   .flooring-scroll { --flooring-detail-heading-size: 34px; }
   .services-feature-cards { --section-intrinsic-height: 1240px; }
   .prices-page { --section-intrinsic-height: 900px; }
@@ -1542,7 +1546,7 @@ body.controls-over-calculator .site-header .lang-button:focus-visible {
     backdrop-filter: var(--filter-glass-4);
     -webkit-backdrop-filter: var(--filter-glass-4);
   }
-  .mobile-header-bar { position: relative; z-index: 0; border-bottom: 1px solid var(--palette-tone-119); box-shadow: 0 14px 34px var(--palette-tone-90); }
+  .mobile-header-bar { position: relative; z-index: 0; border-bottom: 0; box-shadow: 0 14px 34px var(--palette-tone-90); }
   .mobile-header-bar::before {
     background: var(--palette-tone-118);
     backdrop-filter: var(--filter-glass-14);
@@ -1582,6 +1586,30 @@ body.controls-over-calculator .site-header .lang-button:focus-visible {
   .feature-card.home-primary-card { grid-template-columns: minmax(0, 1fr) 40px; gap: var(--space-24); min-height: 0; }
   .home-primary-card-icon { width: 40px; grid-column: 2; grid-row: 1; align-self: center; }
   .services-feature-cards, .services-feature-cards.home-services-showcase { padding-block: 24px 64px; }
+  .home-page > .services-feature-cards.home-services-showcase {
+    background: linear-gradient(180deg, var(--palette-white), var(--palette-smoke) 96px);
+    padding-block-start: 40px;
+  }
+  .services-feature-cards .feature-card:not([aria-disabled="true"])::after { content: none; }
+  .home-secondary-cards-shell.is-carousel-ready .home-secondary-cards-pagination {
+    display: flex;
+    position: relative;
+    inset: auto;
+    margin: 16px auto 0;
+    transform: none;
+    background: var(--palette-white);
+  }
+  .home-secondary-cards-track { gap: var(--space-16); }
+  #myperol-benefits-wave .home-secondary-cards-shell.is-carousel-ready .feature-cards-arrow:not([hidden]) {
+    display: flex;
+    top: auto;
+    bottom: -11px;
+    width: 44px;
+    height: 44px;
+    transform: none;
+  }
+  #myperol-benefits-wave .home-secondary-cards-next { right: var(--edge-gutter); }
+  #myperol-benefits-wave .home-secondary-cards-prev { left: var(--edge-gutter); }
   .services-feature-cards .feature-cards-header { grid-template-columns: 1fr; }
   .services-feature-cards .feature-cards-track { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 320px; gap: var(--space-16); }
   .services-feature-cards .feature-card:nth-child(n) { grid-column: span 1; }
@@ -1694,10 +1722,9 @@ body.controls-over-calculator .site-header .lang-button:focus-visible {
   .services-feature-cards { --section-intrinsic-height: 1870px; }
   .prices-page { --section-intrinsic-height: 872px; }
   :root { --page-gutter: 20px; }
-  .hero-identity { bottom: calc(72px + env(safe-area-inset-bottom)); }
   .hero-logo-title img { width: min(61.2vw, 280.5px); }
   .hero-identity__copy { max-width: calc(100% - 56px); margin: 20px 0 0; font-size: 17px; }
-  .hero-scroll-cue { right: var(--model-edge-gutter); bottom: calc(104px + env(safe-area-inset-bottom)); width: 48px; height: 70px; }
+  .hero-scroll-cue { right: var(--model-edge-gutter); width: 48px; height: 70px; }
   .hero-scroll-cue .scroll-cue-icon { width: 26px; height: 60px; }
   .carousel-scroll-cue { top: 84px; }
   .mp-care { padding-block: 72px 56px; }
@@ -1800,12 +1827,37 @@ body.controls-over-calculator .site-header .lang-button:focus-visible {
   .price-direct-contact__space-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 902px) and (orientation: portrait) {
-  /* Reserve room below the model for the longest translated layer description. */
-  .flooring-canvas { transform: translateY(-15%); }
+  .flooring-canvas { transform: translateY(-10%); }
+  .flooring-copy-panel {
+    --flooring-copy-top: 54%;
+    inset: var(--flooring-copy-top) calc(var(--model-edge-gutter) + 10px) auto var(--model-edge-gutter);
+    width: auto;
+    max-height: calc(100% - var(--flooring-copy-top) - 16px - env(safe-area-inset-bottom));
+  }
+  .flooring-copy-panel[data-flooring-panel="0"] { --flooring-copy-top: calc(54% - 28px); }
+  .flooring-copy-final { --flooring-copy-top: 59%; }
+  .flooring-copy-panel.is-active { overflow-y: auto; pointer-events: auto; }
+  .flooring-copy-panel h2 { margin-bottom: var(--space-12); }
+  .flooring-variant-copy { min-height: 0; }
+  .flooring-progress { top: 43%; right: 12px; height: 72px; }
+}
+@media (max-width: 430px) and (orientation: portrait) {
+  .flooring-copy-panel[data-flooring-panel="0"] { --flooring-copy-top: calc(48% - 24px); }
+  .flooring-copy-panel[data-flooring-panel="1"] { --flooring-copy-top: 48%; }
+  .flooring-copy-final { --flooring-copy-top: 55%; }
+}
+@media (max-width: 599px) and (max-height: 480px) and (orientation: landscape) {
+  .flooring-sticky { min-height: 0; }
+  .flooring-canvas { transform: translate(22%, 8%) scale(.62); }
+  .flooring-copy-panel {
+    inset: 84px auto 16px var(--model-edge-gutter);
+    width: 46%;
+  }
+  .flooring-copy-panel.is-active { overflow-y: auto; pointer-events: auto; }
+  .flooring-variant-copy { min-height: 0; }
 }
 @media (max-width: 600px) and (max-height: 740px) {
   .flooring-scroll { --flooring-detail-heading-size: 26px; }
-  .flooring-copy-panel { bottom: 20px; width: calc(100% - 32px); }
   .flooring-copy-panel h2 { font-size: var(--text-26); margin-bottom: var(--space-12); }
   .flooring-step, .flooring-eyebrow { margin-bottom: var(--space-8); }
   .flooring-variant-selector { margin-bottom: var(--space-12); }
