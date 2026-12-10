@@ -47,7 +47,6 @@ import { CALCULATOR_STORAGE_KEY } from "../data/cookies";
     const directOpenButton = priceCard.querySelector("[data-price-direct-open]");
     const directForm = priceCard.querySelector("[data-price-direct-form]");
     const directCloseButton = priceCard.querySelector("[data-price-direct-close]");
-    const directNameInput = priceCard.querySelector("[data-price-direct-name]");
     const directPhonePrefixSelect = priceCard.querySelector("[data-price-direct-phone-prefix-select]");
     const directPhonePrefixButton = priceCard.querySelector("[data-price-direct-phone-prefix-button]");
     const directPhonePrefixMenu = priceCard.querySelector("[data-price-direct-phone-prefix-menu]");
@@ -62,7 +61,8 @@ import { CALCULATOR_STORAGE_KEY } from "../data/cookies";
     let estimateTimeout = 0;
     let estimateFrameTimeouts: number[] = [];
     let stepAnimationFrame = 0;
-    let introModeTimeout = 0;
+    let contactTransition: Animation | undefined;
+    let contactHeightTransition: Animation | undefined;
     const formatEuros = formatCurrency;
     const phonePrefixSelect = priceCard.querySelector("[data-phone-prefix-select]");
     const phonePrefixButton = priceCard.querySelector("[data-phone-prefix-button]");
@@ -249,89 +249,63 @@ import { CALCULATOR_STORAGE_KEY } from "../data/cookies";
     };
 
     const setDirectContactMode = (enabled: boolean, { animate = true }: { animate?: boolean } = {}) => {
-      if (animate && (enabled
-        ? stepContent?.classList.contains("is-contact-fading") ||
-          (priceCard.classList.contains("is-direct-contact") && !directForm?.classList.contains("is-concealing"))
-        : directForm?.classList.contains("is-concealing"))) return;
+      if (!(directForm instanceof HTMLFormElement) || !(directPanel instanceof HTMLElement)) return;
+      if (priceCard.classList.contains("is-direct-contact") === enabled) return;
 
-      window.clearTimeout(introModeTimeout);
-      if (stepContent instanceof HTMLElement) stepContent.classList.remove("is-contact-fading", "is-contact-returning");
+      const motion = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const previousPanel = motion ? directPanel.getBoundingClientRect() : null;
+      const previousCard = motion ? priceCard.getBoundingClientRect() : null;
+      contactTransition?.cancel();
+      contactHeightTransition?.cancel();
+      stepContent?.classList.remove("is-view-switching");
 
-      const updateMode = () => {
-        const restoreFocus = !enabled && directForm?.contains(document.activeElement);
-        priceCard.classList.toggle("is-direct-contact", enabled);
-        if (directForm instanceof HTMLFormElement) {
-          directForm.hidden = !enabled;
-          directForm.classList.remove("is-revealing", "is-concealing");
-        }
-
-        if (stepContent instanceof HTMLElement) stepContent.classList.remove("is-view-switching");
-        if (enabled && directNameInput instanceof HTMLInputElement &&
-            !window.matchMedia("(max-width: 902px)").matches) directNameInput.focus({ preventScroll: true });
-        if (restoreFocus && directOpenButton instanceof HTMLButtonElement) directOpenButton.focus({ preventScroll: true });
-      };
-
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!animate || reduceMotion || !(stepContent instanceof HTMLElement)) {
-        updateMode();
-        return;
+      priceCard.classList.toggle("is-direct-contact", enabled);
+      directPanel.inert = enabled;
+      directOpenButton?.setAttribute("aria-expanded", String(enabled));
+      directForm.hidden = !enabled;
+      directForm.classList.toggle("is-revealing", motion && enabled);
+      const focusTarget = enabled ? directCloseButton : directOpenButton;
+      if (animate && focusTarget instanceof HTMLElement) focusTarget.focus({ preventScroll: true });
+      if (enabled && animate && priceCard.getBoundingClientRect().top < 96) {
+        priceCard.scrollIntoView({ block: "start", behavior: motion ? "smooth" : "instant" });
       }
+      if (!previousPanel || !previousCard) return;
 
-      if (enabled && directForm instanceof HTMLFormElement) {
-        const mobile = window.matchMedia("(max-width: 902px)").matches;
-        stepContent.classList.remove("is-view-switching");
-        stepContent.classList.add("is-contact-fading");
-        if (mobile && directPanel instanceof HTMLElement) {
-          directPanel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease" });
-        }
-        introModeTimeout = window.setTimeout(() => {
-          const previousHeight = mobile ? priceCard.getBoundingClientRect().height : 0;
-          priceCard.classList.add("is-direct-contact");
-          directForm.hidden = false;
-          directForm.classList.remove("is-concealing");
-          directForm.classList.add("is-revealing");
-          stepContent.classList.remove("is-contact-fading");
-          if (mobile) {
-            const nextHeight = priceCard.getBoundingClientRect().height;
-            priceCard.animate(
-              [{ height: `${previousHeight}px` }, { height: `${nextHeight}px` }],
-              { duration: 380, easing: "cubic-bezier(.22, 1, .36, 1)" },
-            );
-          }
-        }, 150);
-        return;
+      const nextCard = priceCard.getBoundingClientRect();
+      const nextPanel = directPanel.getBoundingClientRect();
+      const duration = 420;
+      const timing = { duration, easing: "cubic-bezier(.22, 1, .36, 1)" };
+      const inset = (panel: DOMRect, card: DOMRect) =>
+        `${panel.top - card.top - priceCard.clientTop}px ${card.right - panel.right - priceCard.clientLeft}px ${card.bottom - panel.bottom - priceCard.clientTop}px ${panel.left - card.left - priceCard.clientLeft}px`;
+      if (enabled) {
+        contactTransition = directPanel.animate(
+          [{ inset: inset(previousPanel, previousCard) }, { inset: "0px" }],
+          timing,
+        );
+      } else {
+        const surface = directPanel.cloneNode(false) as HTMLElement;
+        surface.removeAttribute("data-price-direct-panel");
+        surface.setAttribute("aria-hidden", "true");
+        surface.classList.add("price-contact-contracting");
+        priceCard.append(surface);
+        contactTransition = surface.animate(
+          [{ inset: "0px" }, { inset: inset(nextPanel, nextCard) }],
+          timing,
+        );
+        void contactTransition.finished.then(() => surface.remove(), () => surface.remove());
       }
-
-      if (!enabled && directForm instanceof HTMLFormElement && priceCard.classList.contains("is-direct-contact")) {
-        stepContent.classList.remove("is-view-switching");
-        directForm.classList.remove("is-revealing");
-        directForm.classList.add("is-concealing");
-        return;
+      if (Math.abs(previousCard.height - nextCard.height) > 1) {
+        contactHeightTransition = priceCard.animate(
+          [{ height: `${previousCard.height}px` }, { height: `${nextCard.height}px` }],
+          timing,
+        );
       }
-
-      stepContent.classList.add("is-view-switching");
-      introModeTimeout = window.setTimeout(updateMode, 150);
     };
 
-    directForm?.addEventListener("animationend", (event) => {
-      if (!(event instanceof AnimationEvent) || event.animationName !== "direct-contact-reveal") return;
-
-      // The last block changes with the direction of the staggered sequence.
-      if (directForm.classList.contains("is-concealing") &&
-          event.target instanceof HTMLElement && event.target.id === "priceDirectContactTitle") {
-        setDirectContactMode(false, { animate: false });
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          stepContent?.classList.add("is-contact-returning");
-        }
-      } else if (directForm.classList.contains("is-revealing") && event.target === directSubmit) {
+    directForm?.addEventListener("animationend", event => {
+      if (event instanceof AnimationEvent && event.animationName === "direct-contact-reveal" && event.target === directSubmit) {
         directForm.classList.remove("is-revealing");
-        if (directNameInput instanceof HTMLInputElement &&
-            !window.matchMedia("(max-width: 902px)").matches) directNameInput.focus({ preventScroll: true });
       }
-    });
-
-    stepContent?.addEventListener("animationend", (event) => {
-      if (event.target === stepContent) stepContent.classList.remove("is-contact-returning");
     });
 
     const configureStepColumns = (isIntro: boolean) => {

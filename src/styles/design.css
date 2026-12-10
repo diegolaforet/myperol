@@ -930,18 +930,6 @@ body:has(.service-expanded-overlay) {
     transform: translateZ(0) scale(1);
   }
 }
-.prices-page .prices-card .prices-step-content.is-contact-fading {
-  pointer-events: none;
-  animation: direct-contact-fade-out 150ms ease both;
-}
-.prices-page .prices-card .prices-step-content.is-contact-returning {
-  animation: direct-contact-fade-out 150ms ease reverse both;
-}
-@keyframes direct-contact-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-.price-direct-contact { --contact-last-reveal-index: 8; }
 .price-direct-contact__back,
 .price-direct-contact > h3 { --contact-reveal-index: 0; }
 .price-direct-contact__copy { --contact-reveal-index: 1; }
@@ -952,19 +940,11 @@ body:has(.service-expanded-overlay) {
 .price-direct-contact__space { --contact-reveal-index: 6; }
 .price-direct-contact__submit,
 .price-direct-contact__status { --contact-reveal-index: 8; }
-.price-direct-contact:is(.is-revealing, .is-concealing) > :not(.price-direct-contact__fields),
-.price-direct-contact:is(.is-revealing, .is-concealing) .price-direct-contact__fields > :is(label, fieldset) {
+.price-direct-contact.is-revealing > :not(.price-direct-contact__fields),
+.price-direct-contact.is-revealing .price-direct-contact__fields > :is(label, fieldset) {
   animation: direct-contact-reveal var(--reveal-duration) var(--reveal-easing) both;
-  animation-delay: calc(var(--contact-reveal-index) * var(--reveal-stagger));
+  animation-delay: calc(160ms + var(--contact-reveal-index) * var(--reveal-stagger));
   will-change: opacity, transform;
-}
-.price-direct-contact.is-concealing {
-  pointer-events: none;
-}
-.price-direct-contact.is-concealing > :not(.price-direct-contact__fields),
-.price-direct-contact.is-concealing .price-direct-contact__fields > :is(label, fieldset) {
-  animation-direction: reverse;
-  animation-delay: calc((var(--contact-last-reveal-index) - var(--contact-reveal-index)) * var(--reveal-stagger));
 }
 @keyframes direct-contact-reveal {
   from {
@@ -986,23 +966,24 @@ body:has(.service-expanded-overlay) {
   min-height: 0;
   overflow: visible;
 }
-.prices-page .price-direct-contact__back {
-  position: absolute;
-  top: 0;
-  right: 0;
-  margin: 0;
-}
-.prices-page .price-direct-contact__back > span:first-child {
+.price-direct-contact__back {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  line-height: 18px;
-  transform: translateY(-1px);
+  justify-self: end;
+  gap: var(--space-8);
+  min-height: 44px;
+  margin: 0 0 var(--space-12);
+  padding: 8px 14px;
+  border: 1px solid var(--palette-tone-104);
+  border-radius: var(--radius-6);
+  background: var(--palette-white);
+  color: var(--palette-ink);
+  font: 600 var(--text-13)/1.2 var(--font-ui);
+  cursor: pointer;
 }
+.price-direct-contact__back:hover { background: var(--palette-silver); }
 .price-direct-contact h3 {
-  max-width: 15ch;
+  max-width: 25ch;
   margin: 0;
   color: var(--palette-ink);
   font-size: clamp(28px, 2.35vw, 38px);
@@ -1204,6 +1185,46 @@ body:has(.service-expanded-overlay) {
   padding-top: 0;
   overflow: visible;
 }
+.prices-page:has(.prices-card.is-direct-contact) { height: auto; overflow: visible; }
+.prices-page .prices-card.is-direct-contact {
+  position: relative;
+  flex: 0 0 auto;
+  height: auto;
+  max-height: none;
+}
+.prices-page .prices-card.is-direct-contact > .price-intro-direct,
+.prices-page .prices-card[data-view="intro"] > .price-intro-direct.price-contact-contracting {
+  position: absolute;
+  inset: 0;
+  grid-area: auto;
+  padding: 0;
+  pointer-events: none;
+}
+.prices-page .prices-card > .price-intro-direct.price-contact-contracting { z-index: 3; }
+.prices-card.is-direct-contact > .price-intro-direct > * { display: none; }
+.prices-page .prices-card[data-view="intro"].is-direct-contact > .prices-step-content {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 1 / 2 / -1;
+}
+.prices-card.is-direct-contact .price-direct-contact {
+  --privacy-text-color: #e2e3e5;
+  --privacy-link-color: var(--palette-white);
+  grid-template-rows: auto auto auto minmax(min-content, 1fr) auto auto auto;
+  color: var(--palette-white);
+}
+.prices-card.is-direct-contact .price-direct-contact :is(h3, legend),
+.prices-card.is-direct-contact .price-direct-contact__status[data-status] { color: var(--palette-white); }
+.prices-card.is-direct-contact .price-direct-contact__copy,
+.prices-card.is-direct-contact .price-direct-contact__fields > label { color: #e2e3e5; }
+.prices-card.is-direct-contact .price-direct-contact__field-error,
+.prices-card.is-direct-contact .price-direct-contact__status[data-status="error"] { color: #ffb6b6; }
+.prices-card.is-direct-contact .price-direct-contact__space-option:has(input:checked) { border-color: #b7bac0; }
+.prices-card.is-direct-contact .price-direct-contact__submit:not(.is-incomplete):not([aria-disabled="true"]) {
+  background: var(--palette-white);
+  color: var(--palette-ink);
+}
+.prices-card.is-direct-contact .price-direct-contact__submit:not(.is-incomplete):not([aria-disabled="true"]):hover { background: var(--palette-silver); }
 /* Let wheel and touch gestures continue into the page at the panel boundaries. */
 .prices-page .prices-card:not([data-view="result"]) .prices-step-content { min-height: 0; overflow-y: auto; overscroll-behavior-y: auto; }
 .prices-page .prices-card:not([data-view="result"]).is-direct-contact .prices-step-content { overflow-y: visible; }
@@ -1487,6 +1508,15 @@ body:has(.service-expanded-overlay) {
 @media (min-width: 903px) {
   .prices-page .prices-card[data-view="intro"] > .prices-step-content { grid-column: 1; grid-row: 1; }
   .prices-page .prices-card[data-view="intro"] > .price-intro-direct { grid-column: 2; grid-row: 1; }
+  .prices-page .prices-card[data-view="intro"].is-direct-contact { min-height: min(620px, calc(100dvh - 238px)); }
+  .prices-page .prices-card[data-view="intro"].is-direct-contact > .price-intro-direct { grid-area: auto; }
+  .prices-card.is-direct-contact .price-direct-contact {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto auto auto;
+  }
+  .price-direct-contact > h3 { grid-area: 1 / 1; align-self: center; padding-inline-end: var(--space-16); }
+  .price-direct-contact > .price-direct-contact__back { grid-area: 1 / 2; align-self: start; margin-bottom: 0; }
+  .price-direct-contact > :not(h3, .price-direct-contact__back) { grid-column: 1 / -1; }
 }
 @media (min-width: 1700px) {
   .hero-logo-title img { width: min(32.3vw, 612px); }
@@ -1645,7 +1675,7 @@ body:has(.service-expanded-overlay) {
   .prices-page .prices-card[data-view="intro"] > .prices-step-content { grid-row: 1; }
   .prices-page .prices-card[data-view="intro"] > .price-intro-direct { grid-row: 2; }
   .prices-page .prices-card[data-view="intro"].is-direct-contact { grid-template-rows: minmax(0, 1fr); }
-  .prices-page .prices-card[data-view="intro"].is-direct-contact .price-intro-direct { display: none; }
+  .prices-page .prices-card[data-view="intro"].is-direct-contact > .price-intro-direct { grid-area: auto; }
   .prices-page .prices-card[data-view="intro"].is-direct-contact .prices-step-content { grid-row: 1; }
   .price-intro-direct { justify-content: center; padding: var(--price-intro-padding, 56px var(--space-24)); }
   .price-intro-direct h3 { max-width: 18ch; font-size: var(--text-30); }
@@ -1673,7 +1703,7 @@ body:has(.service-expanded-overlay) {
   }
   .prices-page .prices-card.is-direct-contact .prices-step-content { min-height: 0; }
   .prices-page .price-direct-contact { height: auto; }
-  .price-direct-contact h3 { padding-right: 44px; max-width: 100%; }
+  .price-direct-contact h3 { max-width: 100%; }
   .price-direct-contact__fields { align-content: start; gap: 18px 12px; }
   .price-direct-contact__fields > label { grid-template-rows: auto 48px; font-size: var(--text-12); line-height: 1.4; }
   .price-direct-contact input:not([type="radio"]),
