@@ -164,6 +164,7 @@ const normalizeName = (name = "") =>
 export const buildSplineScroll = async () => {
   const section = document.querySelector("[data-flooring-scroll]");
   const canvas = section?.querySelector("[data-flooring-canvas]");
+  const modelFrame = canvas?.parentElement;
   const loader = section?.querySelector("[data-flooring-loader]");
   const loaderMessage = section?.querySelector("[data-flooring-loader-message]");
   const panels = Array.from(section?.querySelectorAll("[data-flooring-panel]") || []);
@@ -171,7 +172,7 @@ export const buildSplineScroll = async () => {
 
   if (
     !(section instanceof HTMLElement) ||
-    !(canvas instanceof HTMLCanvasElement) ||
+    !(canvas instanceof HTMLCanvasElement) || !modelFrame ||
     section.dataset.flooringInitialized
   ) return;
 
@@ -211,7 +212,7 @@ export const buildSplineScroll = async () => {
     section.classList.toggle("is-render-active", visible);
     renderController?.setVisible(visible);
   };
-  const visibility = observeSceneVisibility(canvas, visible => {
+  const visibility = observeSceneVisibility(modelFrame, visible => {
     isStageVisible = visible;
     updateVisibility();
   });
@@ -479,9 +480,16 @@ export const buildSplineScroll = async () => {
 
     syncRenderResolution();
 
-    if ("ResizeObserver" in window && canvas.parentElement) {
-      renderResizeObserver = new ResizeObserver(() => scheduleRenderResolutionSync());
-      renderResizeObserver.observe(canvas.parentElement);
+    if ("ResizeObserver" in window && modelFrame.parentElement) {
+      const sticky = modelFrame.parentElement;
+      renderResizeObserver = new ResizeObserver(entries => {
+        // Fit the painted scene in its slot without rebuilding the render buffer on panel changes.
+        const scale = Math.min(1, modelFrame.clientHeight / Math.max(1, canvas.clientHeight * .52));
+        modelFrame.style.setProperty("--flooring-frame-scale", String(scale));
+        if (entries.some(entry => entry.target === sticky)) scheduleRenderResolutionSync();
+      });
+      renderResizeObserver.observe(sticky);
+      renderResizeObserver.observe(modelFrame);
     }
 
     // Spline can reset the backing buffer after its delayed ResizeObserver or

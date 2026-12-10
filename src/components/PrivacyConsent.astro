@@ -47,13 +47,13 @@ const { id } = Astro.props;
     display: block;
     margin: 0;
     padding-block: 4px;
-    color: var(--color-card-muted);
+    color: var(--privacy-text-color, var(--color-card-muted));
     font: 400 12px/1.6 var(--font-ui);
     text-align: left;
     overflow-wrap: anywhere;
     cursor: pointer;
   }
-  .privacy-consent a { color: var(--palette-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .privacy-consent a { color: var(--privacy-link-color, var(--palette-ink)); text-decoration: underline; text-underline-offset: 3px; }
   .privacy-consent a:hover { text-decoration-thickness: 2px; }
   .privacy-consent a:focus-visible,
   :global(.prices-card) .privacy-consent input:focus-visible { outline: 2px solid var(--palette-label); outline-offset: 3px; }
