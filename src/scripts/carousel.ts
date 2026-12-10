@@ -25,6 +25,7 @@ export const initializeFeatureCardsCarousel = (shell: HTMLElement) => {
   let geometryDirty = true;
   let scrollStep = 460;
   let arrowCenter = "";
+  let cardsFit = false;
 
   const setActiveDot = (index: number) => {
     if (!dots.length) return;
@@ -64,16 +65,26 @@ export const initializeFeatureCardsCarousel = (shell: HTMLElement) => {
   const update = () => {
     updateFrame = 0;
     // Read all geometry before changing classes or custom properties.
-    const maxScroll = track.scrollWidth - track.clientWidth;
     const scrollLeft = Math.max(0, track.scrollLeft);
+    const firstCard = cards[0];
+    const lastCard = cards[cards.length - 1];
     let nextCenter = arrowCenter;
     if (geometryDirty && cards[0]) {
       const card = cards[0];
       const styles = getComputedStyle(track);
       scrollStep = card.offsetWidth + (Number.parseFloat(styles.columnGap || styles.gap) || 0);
       nextCenter = `${card.offsetTop + card.offsetHeight / 2}px`;
+      const availableWidth = track.clientWidth -
+        (Number.parseFloat(styles.paddingLeft) || 0) -
+        (Number.parseFloat(styles.paddingRight) || 0);
+      cardsFit = !!lastCard &&
+        lastCard.offsetLeft + lastCard.offsetWidth - card.offsetLeft <= availableWidth + 1;
       geometryDirty = false;
     }
+    // Measure the cards, not scrollWidth: trailing padding and subpixel rounding
+    // can leave scrollable space even though every card is already on screen.
+    const firstEdge = firstCard ? firstCard.offsetLeft - track.offsetLeft - scrollLeft : 0;
+    const lastEdge = lastCard ? lastCard.offsetLeft + lastCard.offsetWidth - track.offsetLeft - scrollLeft : 0;
 
     let nextDot = hoveredCardIndex ?? 0;
     if (dots.length && hoveredCardIndex === null && cards.length) {
@@ -89,8 +100,9 @@ export const initializeFeatureCardsCarousel = (shell: HTMLElement) => {
       });
     }
 
-    setArrowVisible(prevButton, scrollLeft > 24);
-    setArrowVisible(nextButton, scrollLeft < maxScroll - 1);
+    if (cardsFit && scrollLeft > 0) track.scrollTo({ left: 0, behavior: "instant" });
+    setArrowVisible(prevButton, !cardsFit && firstEdge < -1);
+    setArrowVisible(nextButton, !cardsFit && lastEdge > track.clientWidth + 1);
     setActiveDot(nextDot);
     if (nextCenter !== arrowCenter) {
       arrowCenter = nextCenter;
