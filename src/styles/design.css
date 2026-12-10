@@ -444,7 +444,13 @@ img { max-width: 100%; }
 }
 .flooring-variant-copy { min-height: 160px; }
 .flooring-variant-copy h3 { margin: 0 0 var(--space-8); color: var(--palette-ink); font-size: var(--text-16); font-weight: 500; line-height: 1.4; }
-.flooring-disclaimer { margin: 0; padding: var(--space-24) var(--model-edge-gutter); background: var(--palette-white); color: var(--color-card-muted); font-size: var(--text-12); line-height: 1.6; text-align: left; }
+.flooring-disclaimer { position: relative; margin: 0; padding: var(--space-24) var(--model-edge-gutter); background: var(--palette-white); color: var(--color-card-muted); font-size: var(--text-12); line-height: 1.6; text-align: center; }
+.flooring-disclaimer::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--model-edge-gutter) 0;
+  border-bottom: 1px solid var(--palette-tone-76);
+}
 .flooring-eyebrow { font-size: var(--text-11); font-weight: 500; margin-bottom: var(--space-18); }
 .flooring-brand-logo { display: flex; align-items: center; }
 .flooring-brand-logo img { display: block; width: 150px; max-width: 100%; height: auto; }
@@ -473,7 +479,7 @@ img { max-width: 100%; }
   margin: 0;
   min-height: 100svh;
   border-radius: 0;
-  background: var(--palette-smoke);
+  background: var(--palette-white);
 }
 .services-feature-cards .feature-cards-header {
   display: grid;
@@ -1587,7 +1593,6 @@ body:has(.service-expanded-overlay) {
   .home-primary-card-icon { width: 40px; grid-column: 2; grid-row: 1; align-self: center; }
   .services-feature-cards, .services-feature-cards.home-services-showcase { padding-block: 24px 64px; }
   .home-page > .services-feature-cards.home-services-showcase {
-    background: linear-gradient(180deg, var(--palette-white), var(--palette-smoke) 96px);
     padding-block-start: 40px;
   }
   .home-secondary-cards-shell.is-carousel-ready .home-secondary-cards-pagination {
