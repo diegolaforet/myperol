@@ -1,6 +1,7 @@
 ---
 import messages from "../i18n/json/es.json";
 import ServiceCard from "../components/ServiceCard.astro";
+import ServiceDetail from "./ServiceDetail.astro";
 import { homeServices } from "../data/services";
 ---
 
@@ -34,7 +35,4 @@ import { homeServices } from "../data/services";
   </div>
 </section>
 
-<script>
-  import { initializeServiceCards } from "../scripts/service-dialog";
-  initializeServiceCards(".home-services-showcase .service-card-expandable", "service_calculate");
-</script>
+<ServiceDetail />

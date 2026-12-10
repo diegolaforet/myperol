@@ -1,0 +1,122 @@
+---
+import messages from "../i18n/json/es.json";
+import { homeServices } from "../data/services";
+const services = homeServices.filter(service => !service.disabled);
+const systems = ["epoxy", "mineral"] as const;
+---
+
+<dialog class="service-detail" id="service-detail" aria-labelledby="service-detail-title">
+  <div class="detail-inner">
+    <header class="detail-navigation">
+      <button type="button" class="detail-back" data-detail-close autofocus>
+        <span aria-hidden="true">&#8592;</span> <span data-i18n="detail_back">{messages.detail_back}</span>
+      </button>
+      <nav aria-label={messages.nav_services} data-i18n-aria-label="nav_services">
+        {services.map(service => <button type="button" data-detail-service={service.space} aria-pressed="false">{service.title}</button>)}
+      </nav>
+      <div role="group" aria-label={messages.detail_system} data-i18n-aria-label="detail_system">
+        {systems.map((system, index) => (
+          <button type="button" data-detail-system={system} aria-pressed={index === 0}>
+            <span aria-hidden="true">0{index + 1}.</span> <span data-i18n={`detail_${system}`}>{messages[`detail_${system}`]}</span>
+          </button>
+        ))}
+      </div>
+    </header>
+    {systems.map(system => {
+      const mineral = system === "mineral";
+      const layers = [
+        { key: "base", depth: 34, shade: "#bfc0bc", mm: "" },
+        { key: "primer", depth: 5, shade: "#969c96", mm: mineral ? "0,2–0,5" : "0,3–0,5" },
+        { key: system, depth: mineral ? 25 : 15, shade: mineral ? "#ccc9bf" : "#abb9b8", mm: mineral ? "5–10" : "2–3" },
+        { key: "seal", depth: 4, shade: "#e5e9e4", mm: "0,1–0,2" },
+      ];
+      let bottom = 179;
+      const geometry = layers.map(({depth, shade}, index) => {
+        const y = bottom - depth;
+        bottom = y;
+        return { depth, shade, y, label: 171 - index * 36 };
+      });
+      return (
+        <figure data-detail-diagram={system} hidden={mineral}>
+          <svg viewBox="0 0 380 205" aria-hidden="true" focusable="false">
+            {geometry.map(({ y, depth, shade }) => (
+              <g fill={shade} stroke="#626762" stroke-width=".65" stroke-linejoin="round">
+                <path d={`M18 ${y-55} H205 L284 ${y} H97 Z`} />
+                <path d={`M18 ${y-55} L97 ${y} v${depth} L18 ${y-55+depth} Z`} fill="#343a34" fill-opacity=".29" />
+                <path d={`M97 ${y} H284 v${depth} H97 Z`} />
+              </g>
+            ))}
+            {geometry.map(({ y, depth, label }, index) => (
+              <g>
+                <path d={`M269 ${y+depth/2} H291 L312 ${label} H326`} stroke="#666" stroke-width=".8" fill="none" />
+                <circle cx="269" cy={y+depth/2} r="1.5" fill="#555" />
+                <text x="334" y={label+4} font-size="12">{index+1}</text>
+              </g>
+            ))}
+          </svg>
+          <figcaption>
+            <ol>
+              {layers.map(({key, mm}, index) => (
+                <li><span aria-hidden="true">{index+1}.</span> <span data-i18n={`detail_layer_${key}`}>{messages[`detail_layer_${key}`]}</span>{mm && <small>{`${mm} mm`}</small>}</li>
+              ))}
+            </ol>
+            <p data-i18n="detail_scale">{messages.detail_scale}</p>
+          </figcaption>
+        </figure>
+      );
+    })}
+    <h2 id="service-detail-title">
+      <span data-detail-title></span> <span aria-hidden="true">&#8212;</span> <span data-detail-name></span>
+    </h2>
+    <table aria-labelledby="service-detail-title">
+      <tbody>
+        <tr><th scope="row" data-i18n="detail_category">{messages.detail_category}</th><td data-detail-category></td></tr>
+        <tr><th scope="row" data-i18n="detail_system">{messages.detail_system}</th><td data-detail-method></td></tr>
+        <tr><th scope="row" data-i18n="detail_thickness">{messages.detail_thickness}</th><td data-detail-thickness></td></tr>
+        <tr><th scope="row" data-i18n="detail_finish">{messages.detail_finish}</th><td data-detail-finish></td></tr>
+      </tbody>
+    </table>
+    <div class="detail-copy">
+      <section><h3 data-i18n="detail_intro">{messages.detail_intro}</h3><p data-detail-intro></p></section>
+      <section><h3 data-i18n="detail_technical">{messages.detail_technical}</h3><p data-detail-description></p></section>
+      <section><h3 data-i18n="detail_uses">{messages.detail_uses}</h3><p data-detail-uses></p></section>
+    </div>
+    <a class="detail-quote" href="/#calculadora" data-service-price-space>
+      <span data-i18n="detail_quote">{messages.detail_quote}</span> <span aria-hidden="true">&#8594;</span>
+    </a>
+  </div>
+</dialog>
+
+<style>
+  :global(html:has(.service-detail[open])) { overflow: hidden; }
+  .service-detail { position: fixed; inset: 0; margin: 0; border: 0; padding: 28px 24px 64px; width: 100%; max-width: none; height: 100%; max-height: none; background: #fff; color: #111; overflow: auto; overscroll-behavior: contain; }
+  .detail-inner { width: min(100%, 540px); margin-inline: auto; }
+  .detail-navigation { margin-bottom: 32px; }
+  .detail-navigation :is(nav, [role="group"]) { display: flex; flex-wrap: wrap; gap: 0 20px; border-bottom: 1px solid #eaeaea; }
+  button { border: 0; background: transparent; padding: 8px 0; min-height: 44px; color: #555; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+  button:hover, button[aria-pressed="true"], a:hover { color: #111; text-decoration: underline; text-underline-offset: 4px; }
+  .detail-back { color: #111; }
+  figure { margin: 0 auto; width: min(100%, 380px); aspect-ratio: 1; background: #f7f7f5; display: grid; align-content: center; padding: 12px; }
+  figure[hidden] { display: none; }
+  svg { width: 100%; display: block; }
+  figcaption { padding-inline: 8px; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { font-size: 11px; line-height: 1.55; }
+  li > span:first-child, small { color: #555; }
+  small { font-size: inherit; padding-left: 6px; white-space: nowrap; }
+  figcaption p { font-size: 10px; color: #555; margin: 8px 0 0; }
+  h2 { font-size: 26px; font-weight: 500; text-align: center; line-height: 1.2; margin: 28px 0 24px; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 12px; line-height: 1.55; }
+  th, td { border-top: 1px solid #eaeaea; padding: 12px 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th { width: 34%; color: #696969; font-weight: 400; padding-right: 12px; }
+  td { font-weight: 500; }
+  .detail-copy { border-top: 1px solid #eaeaea; padding-top: 28px; display: grid; gap: 28px; }
+  h3 { margin: 0 0 7px; font-size: 12px; font-weight: 700; }
+  .detail-copy p { margin: 0; color: #444; font-size: 13px; line-height: 1.65; }
+  .detail-quote { display: flex; justify-content: space-between; gap: 12px; color: #111; border-top: 1px solid #eaeaea; margin-top: 32px; padding-top: 14px; font-size: 13px; text-decoration: none; }
+</style>
+
+<script>
+  import { initializeServiceCards } from "../scripts/service-dialog";
+  initializeServiceCards();
+</script>

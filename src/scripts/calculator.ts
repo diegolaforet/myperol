@@ -1171,4 +1171,17 @@ import { CALCULATOR_STORAGE_KEY } from "../data/cookies";
     });
 
     restoreState();
+    const contactParams = new URLSearchParams(window.location.search);
+    if (contactParams.get("contacto") === "1") {
+      const contactSpaceBySlug = new Map([
+        ["vivienda", "Home"], ["garaje", "Garage"], ["local-comercial", "Business"],
+      ]);
+      const requestedSpace = contactSpaceBySlug.get(contactParams.get("space") || "");
+      for (const input of directForm?.querySelectorAll<HTMLInputElement>('input[name="direct-space"]') ?? []) {
+        if (input.value === requestedSpace) input.checked = true;
+      }
+      if (priceCard.dataset.step !== "1") setStepOne({ animate: false });
+      setDirectContactMode(true, { animate: false });
+      updateDirectValidation();
+    }
   }

@@ -30,18 +30,16 @@ test("services grid, images, keyboard dialog and calculator navigation", async (
   await page.screenshot({ path: testInfo.outputPath("services.png"), fullPage: true });
   await cards.first().focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.locator(".service-expanded-close")).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(page.locator(".service-expanded-composition")).toBeFocused();
+  await expect(page.locator("#service-detail")).toBeVisible();
+  await expect(page.locator("[data-detail-close]")).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath("service-dialog.png") });
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator("#service-detail")).toBeHidden();
   await expect(cards.first()).toBeFocused();
   await cards.first().click();
   await page.locator("[data-service-price-space]").click();
-  await expect(page).toHaveURL(/\?reset=1&space=vivienda#calculadora/);
-  await expect(page.locator("#calculadora [data-price-card]")).toHaveAttribute("data-selected-space", "vivienda");
+  await expect(page.locator("[data-price-direct-form]")).toBeVisible();
+  await expect(page.locator('input[name="direct-space"]:checked')).toHaveValue("Home");
 });
 
 test("industry and outdoor cards stay dimmed and cannot open", async ({ page }) => {
@@ -60,105 +58,49 @@ test("industry and outdoor cards stay dimmed and cannot open", async ({ page }) 
       await card.click();
       await card.dispatchEvent("keydown", { key: "Enter" });
       await card.dispatchEvent("keydown", { key: " " });
-      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.locator("#service-detail")).toBeHidden();
     }
     await page.locator('.service-card-expandable[data-price-space="vivienda"]').click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.locator("#service-detail")).toBeVisible();
     await page.keyboard.press("Escape");
   }
 });
 
-test("service cards keep their copy in an editorial dialog on both routes", async ({ page }, testInfo) => {
-  for (const route of ["/#servicios", "/servicios"]) {
+test("service details switch systems and services on both routes", async ({ page }) => {
+  for (const route of ["/", "/servicios"]) {
     await page.goto(route);
-    const cards = page.locator(".services-feature-cards .service-card-expandable");
-    await expect(cards).toHaveCount(4);
-    await checkWidth(page);
-
-    const firstCard = cards.first();
-    await firstCard.scrollIntoViewIfNeeded();
-    await expect(firstCard).toHaveClass(/is-visible/);
-    const cardBox = await firstCard.boundingBox();
-    expect(cardBox!.height).toBeLessThan(testInfo.project.name === "desktop" ? 380 : 330);
-    const summary = await firstCard.locator(".feature-card-services-text").innerText();
-    const technical = await firstCard.getAttribute("data-service-technical") || summary;
-    await firstCard.click();
-
-    const dialog = page.getByRole("dialog", { name: "HOME" });
-    await expect(dialog).toBeVisible();
-    await expect(page.locator("main")).toHaveJSProperty("inert", true);
-    await expect(dialog.locator(".service-expanded-summary")).toHaveText(summary);
-    await expect(dialog.locator(".service-expanded-copy")).toHaveText(technical);
-    await expect.poll(() => dialog.locator(".service-expanded-media-frame img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    const animation = await page.locator(".service-expanded-overlay").evaluate(el => {
-      const overlayStyle = getComputedStyle(el);
-      const cardStyle = getComputedStyle(el.querySelector(".service-expanded-card")!);
-      return {
-        overlayTransition: overlayStyle.transitionProperty,
-        overlayFilter: overlayStyle.backdropFilter,
-        cardTransition: cardStyle.transitionProperty,
-        cardFilter: cardStyle.backdropFilter,
-        cardDuration: cardStyle.transitionDuration,
-      };
-    });
-    expect(animation.overlayTransition).toBe("opacity");
-    expect(animation.overlayFilter).toBe("none");
-    expect(animation.cardTransition.split(",").map(value => value.trim()).sort()).toEqual(["opacity", "transform"]);
-    expect(animation.cardFilter).toBe("none");
-    expect(animation.cardDuration.split(",").every(value => Number.parseFloat(value) <= .22)).toBe(true);
-
-    const layout = await dialog.evaluate(el => {
-      const media = el.querySelector(".service-expanded-media")!.getBoundingClientRect();
-      const content = el.querySelector(".service-expanded-content")!.getBoundingClientRect();
-      return { horizontalGap: content.left - media.right, verticalGap: content.top - media.bottom };
-    });
-    if (testInfo.project.name === "desktop") expect(layout.horizontalGap).toBeGreaterThan(-1);
-    else {
-      expect(layout.verticalGap).toBeGreaterThan(-1);
-      const copy = dialog.locator(".service-expanded-copy");
-      await copy.focus();
-      await page.keyboard.press("End");
-      expect(await copy.evaluate(el => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0);
-      await expect.poll(() => copy.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThan(2);
-    }
-
-    await dialog.locator(".service-expanded-composition").scrollIntoViewIfNeeded();
-    await expect(dialog.locator(".service-expanded-composition")).toBeInViewport();
-    await page.mouse.click(5, 5);
-    await expect(dialog).toHaveCount(0);
-    await expect(page.locator("main")).toHaveJSProperty("inert", false);
-    await expect(firstCard).toBeFocused();
+    const cards = page.locator(".service-card-expandable");
+    await expect(cards).toHaveCount(5);
+    await cards.first().click();
+    const dialog = page.locator("#service-detail");
+    await expect(dialog).toHaveAccessibleName(/Epoxi.*HOME/);
+    await dialog.locator('[data-detail-system="mineral"]').click();
+    await expect(dialog).toHaveAccessibleName(/Mineral.*HOME/);
+    const figure = dialog.locator("figure:visible");
+    const box = await figure.boundingBox();
+    expect(box).not.toBeNull();
+    expect(Math.abs(box!.width - box!.height)).toBeLessThan(1);
+    await expect(dialog.locator("table tr")).toHaveCount(4);
+    await dialog.locator('[data-detail-service="garaje"]').click();
+    await expect(dialog).toHaveAccessibleName(/Epoxi.*GARAGE/);
+    await dialog.locator('[data-detail-service="local-comercial"]').click();
+    await expect(dialog).toHaveAccessibleName(/Epoxi.*BUSINESS/);
+    await dialog.locator("[data-detail-close]").click();
+    await expect(dialog).toBeHidden();
+    await expect(cards.first()).toBeFocused();
   }
 });
 
-test("service dialog closes immediately with reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#servicios");
-  const card = page.locator(".home-services-showcase .service-card-expandable").first();
-  await card.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(card).toBeFocused();
-  await card.click();
-  await page.locator(".service-expanded-overlay .service-expanded-composition").click();
-  await expect(page).toHaveURL(/#mp-systems$/);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-});
-
-test("service detail stays readable in short landscape", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop");
+test("service details let the reader reach the quote in short landscape", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 500 });
   await page.goto("/servicios");
   await page.locator(".service-card-expandable").first().click();
-  const dialog = page.getByRole("dialog", { name: "HOME" });
+  const dialog = page.locator("#service-detail");
   await expect(dialog).toBeVisible();
-  const copyHeight = await dialog.locator(".service-expanded-copy").evaluate(el => el.clientHeight);
-  expect(copyHeight).toBeGreaterThan(150);
-  await expect(dialog.locator("[data-service-price-space]")).toBeInViewport();
-  await expect(dialog.locator(".service-expanded-composition")).toBeInViewport();
+  const quote = dialog.locator("[data-service-price-space]");
+  await quote.scrollIntoViewIfNeeded();
+  await expect(quote).toBeInViewport();
   await checkWidth(page);
-  await page.screenshot({ path: testInfo.outputPath("service-landscape.png") });
 });
 
 for (const ceramic of [false, true]) {

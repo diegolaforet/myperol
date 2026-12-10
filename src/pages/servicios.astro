@@ -1,6 +1,7 @@
 ---
 import messages from "../i18n/json/es.json";
 import ServiceCard from "../components/ServiceCard.astro";
+import ServiceDetail from "../components/ServiceDetail.astro";
 import { standaloneServices } from "../data/services";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SectionCornerControls from "../components/SectionCornerControls.astro";
@@ -55,9 +56,5 @@ import SectionCornerControls from "../components/SectionCornerControls.astro";
       </div>
     </section>
   </main>
+  <ServiceDetail />
 </BaseLayout>
-
-<script>
-  import { initializeServiceCards } from "../scripts/service-dialog";
-  initializeServiceCards(".services-feature-cards .service-card-expandable", "service_request");
-</script>

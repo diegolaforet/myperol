@@ -61,19 +61,19 @@ for (const lang of languages) {
         await expect(enabledCards).toHaveCount(3);
         for (let index = 0; index < await enabledCards.count(); index++) {
           await enabledCards.nth(index).click();
-          const dialog = page.locator(".service-expanded-overlay");
-          await expect(dialog).toHaveClass(/is-open/);
-          const key = await enabledCards.nth(index).getAttribute("data-service-technical-key");
-          await expect(dialog.locator(".service-expanded-copy")).toHaveText(dictionaries[lang][key!]);
+          const dialog = page.locator("#service-detail");
+          await expect(dialog).toBeVisible();
+          const key = `detail_${serviceNames[index]}_epoxy_description`;
+          await expect(dialog.locator("[data-detail-description]")).toHaveText(dictionaries[lang][key]);
           await checkBindings(page, lang);
           const nextLanguage = languages[(languages.indexOf(lang) + 1) % languages.length];
           await page.evaluate(value => window.selectLang(value), nextLanguage);
-          await expect(dialog.locator(".service-expanded-copy")).toHaveText(dictionaries[nextLanguage][key!]);
+          await expect(dialog.locator("[data-detail-description]")).toHaveText(dictionaries[nextLanguage][key]);
           await checkBindings(page, nextLanguage);
           await page.evaluate(value => window.selectLang(value), lang);
-          await expect(dialog.locator(".service-expanded-copy")).toHaveText(dictionaries[lang][key!]);
-          await dialog.locator(".service-expanded-close").click();
-          await expect(dialog).toHaveCount(0);
+          await expect(dialog.locator("[data-detail-description]")).toHaveText(dictionaries[lang][key]);
+          await dialog.locator("[data-detail-close]").click();
+          await expect(dialog).toBeHidden();
         }
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
