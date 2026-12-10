@@ -530,27 +530,6 @@ img { max-width: 100%; }
   background: linear-gradient(0deg, var(--palette-tone-79) 0%, var(--palette-tone-80) 25%, transparent 67%);
   pointer-events: none;
 }
-.services-feature-cards .feature-card::after {
-  content: "\2197";
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--palette-tone-81);
-  border-radius: 50%;
-  background: var(--palette-tone-82);
-  backdrop-filter: var(--filter-glass-9);
-  -webkit-backdrop-filter: var(--filter-glass-9);
-  color: var(--palette-white);
-  font: 20px/1 Arial, sans-serif;
-  transition: transform 220ms ease;
-  pointer-events: none;
-}
-.services-feature-cards .feature-card:is(:hover, :focus-visible)::after { background: var(--palette-tone-83); transform: translate(2px, -2px); }
 .services-feature-cards .service-card-media {
   position: absolute;
   inset: 0;
@@ -570,7 +549,7 @@ img { max-width: 100%; }
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
+  align-self: flex-end;
   width: auto;
   height: auto;
   margin: 0;
@@ -607,16 +586,11 @@ img { max-width: 100%; }
 .services-feature-cards .feature-card[aria-disabled="true"] { cursor: default; }
 .services-feature-cards .feature-card[aria-disabled="true"]::after {
   content: "";
+  position: absolute;
   inset: 0;
-  width: auto;
-  height: auto;
-  border: 0;
-  border-radius: 0;
+  z-index: 3;
   background: rgb(0 0 0 / 60%);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  transform: none;
-  transition: none;
+  pointer-events: none;
 }
 .services-feature-cards .feature-card[aria-disabled="true"]:hover,
 .reveal-enabled .services-feature-cards .feature-card[aria-disabled="true"].is-visible:hover {
@@ -1615,7 +1589,6 @@ body:has(.service-expanded-overlay) {
     background: linear-gradient(180deg, var(--palette-white), var(--palette-smoke) 96px);
     padding-block-start: 40px;
   }
-  .services-feature-cards .feature-card:not([aria-disabled="true"])::after { content: none; }
   .home-secondary-cards-shell.is-carousel-ready .home-secondary-cards-pagination {
     display: flex;
     position: relative;
