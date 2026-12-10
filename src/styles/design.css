@@ -5,7 +5,11 @@ html, body {
   margin: 0;
   padding: 0;
 }
-html { overflow-x: hidden; }
+html {
+  overflow-x: hidden;
+  /* Prevent trackpad overscroll from exposing the page background at the sides. */
+  overscroll-behavior-x: none;
+}
 /* Hidden on body creates a scroll container and breaks the sticky 3D stage. */
 body { overflow-x: clip; }
 body { -webkit-font-smoothing: antialiased; }
