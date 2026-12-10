@@ -1849,7 +1849,25 @@ body:has(.service-expanded-overlay) {
 }
 @media (max-width: 360px) {
   .mobile-logo img { width: 100px; }
-  .price-direct-contact__space-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 902px), (max-width: 1366px) and (pointer: coarse) {
+  .price-direct-contact__back {
+    padding: 6px 12px;
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0);
+    color: var(--palette-white);
+    font-size: var(--text-12);
+  }
+  .price-direct-contact__back:hover { background: rgb(255 255 255 / 9%); }
+  .price-direct-contact__back:focus-visible { outline-color: var(--palette-white); }
+  .price-direct-contact__space { container-type: inline-size; }
+  .price-direct-contact__space-options { display: flex; flex-wrap: wrap; }
+  .price-direct-contact__space-option {
+    flex: 1 1 min(140px, calc((100% - var(--space-8)) / 2));
+  }
+  @container (width >= 584px) and (width < 732px) {
+    .price-direct-contact__space-option { flex-basis: calc((100% - 2 * var(--space-8)) / 3); }
+  }
 }
 @media (max-width: 902px) {
   .flooring-sticky {
